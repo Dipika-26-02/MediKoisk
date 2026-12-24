@@ -1,6 +1,15 @@
 # MediKiosk
 AI-powered multilingual patient case-taking and medical document digitization platform.
 
+### Live Demo Notice
+https://medikoisk-1.onrender.com
+open this link to directly run the software.
+
+**Note:** The backend is hosted on Render's free tier. If the application has been inactive for some time, the backend may temporarily go to sleep.
+
+When accessing the application for the first time, please allow approximately 30–60 seconds for the backend to wake up and become available.
+
+Thank you for your patience!
 # MediKiosk – Installation & Setup Guide
 
 This guide explains how to set up and run MediKiosk locally on a Windows system.
