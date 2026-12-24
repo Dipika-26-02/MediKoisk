@@ -60,7 +60,12 @@ export async function sendChatMessage(messages) {
 
   return result.reply;
 }
-export async function generatePatientSummary(messages, preferredLanguage) {
+
+export async function generatePatientSummary(
+  messages,
+  preferredLanguage,
+  historyMode = "general"
+) {
   const response = await fetch(
     "http://127.0.0.1:8000/patient-cases/summary/preview",
     {
@@ -71,6 +76,7 @@ export async function generatePatientSummary(messages, preferredLanguage) {
       body: JSON.stringify({
         messages,
         preferred_language: preferredLanguage,
+        history_mode: historyMode,
       }),
     }
   );
@@ -87,6 +93,7 @@ export async function generatePatientSummary(messages, preferredLanguage) {
 
   return result.summary;
 }
+
 
 export async function savePatientSummary(summary) {
   const response = await fetch(

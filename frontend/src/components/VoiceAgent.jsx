@@ -25,8 +25,10 @@ const languages = [
 ];
 
 
-export default function VoiceAgent({ selectedLanguage = "Hindi" }) {
-
+export default function VoiceAgent({
+  selectedLanguage = "Hindi",
+  historyMode = "general"
+}) {
   const [language, setLanguage] = useState(
     languages.find((item) => item.name === selectedLanguage)?.code || "hi-IN"
   );
@@ -114,12 +116,54 @@ export default function VoiceAgent({ selectedLanguage = "Hindi" }) {
       const languageName =
         languages.find((item) => item.code === language)?.name || "Hindi";
 
-      const initialMessages = [
-        {
-          role: "user",
-          content: `Start a patient intake conversation in ${languageName} (${language}). Greet the patient politely, explain that you will ask a few simple questions, and ask only the first question. Keep it short and easy to understand.`,
-        },
-      ];
+      const modeInstructions =
+  historyMode === "ayush"
+    ? `You are conducting an AYUSH history-taking conversation.
+
+Collect information for:
+1. Prakriti
+2. Vikriti
+3. Sara
+4. Samhanana
+5. Pramana
+6. Satmya
+7. Sattva
+8. Ahara Shakti
+9. Vyayama Shakti
+10. Vaya
+11. Ahara (dietary habits)
+12. Vihara (daily lifestyle)
+
+Ask only ONE simple question at a time.
+Use the patient's selected language.
+Explain difficult Ayurvedic terms in simple language.
+
+IMPORTANT:
+- Do not clinically determine Prakriti, Vikriti or other assessment parameters.
+- Ask whether the patient has already been assessed by an Ayurvedic practitioner.
+- If a value is unknown, record it as unknown.
+- Do not diagnose or recommend treatment.
+- Collect the patient's reported information only.
+- Keep the conversation friendly and easy to understand.`
+    : `You are conducting a general medical history-taking conversation.
+
+Collect chief complaint, present illness, past medical history,
+surgical history, medications, allergies, family history,
+personal history and other relevant symptoms.
+
+Ask one simple question at a time.
+Do not diagnose or recommend treatment.`;
+
+const initialMessages = [
+  {
+    role: "user",
+    content: `Start a ${historyMode === "ayush" ? "AYUSH" : "general medical"} patient intake conversation in ${languageName} (${language}).
+
+${modeInstructions}
+
+Greet the patient politely and ask only the first question.`
+  }
+];
 
       const reply = await sendChatMessage(initialMessages);
 
@@ -284,7 +328,8 @@ export default function VoiceAgent({ selectedLanguage = "Hindi" }) {
 
       const result = await generatePatientSummary(
         messagesForSummary,
-        languageName
+        languageName,
+        historyMode
       );
 
       setSummary(result);
@@ -360,6 +405,15 @@ export default function VoiceAgent({ selectedLanguage = "Hindi" }) {
       },
     }));
   }
+  function updateAyushField(field, value) {
+  setSummary((previous) => ({
+    ...previous,
+    ayush_history: {
+      ...previous.ayush_history,
+      [field]: value,
+    },
+  }));
+}
 
 
   return (
@@ -367,7 +421,7 @@ export default function VoiceAgent({ selectedLanguage = "Hindi" }) {
     <div className="max-w-3xl mx-auto p-6 bg-white rounded-2xl shadow-lg">
 
       <h2 className="text-2xl font-bold mb-2">
-        MediKoisk AI Patient Assistant
+        MediKiosk AI Patient Assistant
       </h2>
 
       <p className="text-gray-500 mb-6">
@@ -694,6 +748,129 @@ export default function VoiceAgent({ selectedLanguage = "Hindi" }) {
             />
 
           </div>
+          {/* AYUSH HISTORY REVIEW */}
+
+{historyMode === "ayush" && (
+
+  <div className="mt-8 border border-cyan-200 rounded-2xl p-6 bg-cyan-50">
+
+    <h3 className="text-xl font-bold mb-2 text-slate-900">
+      AYUSH History Assessment
+    </h3>
+
+    <p className="text-sm text-slate-600 mb-5">
+      Review the available information. Unknown or unassessed
+      values can be left blank. Final clinical assessment
+      must be completed by an Ayurvedic practitioner.
+    </p>
+
+    <h4 className="font-bold text-lg mb-3 text-slate-800">
+      Dashavidha Pariksha
+    </h4>
+
+    <div className="space-y-3">
+
+      {[
+        ["prakriti", "Prakriti"],
+        ["vikriti", "Vikriti"],
+        ["sara", "Sara"],
+        ["samhanana", "Samhanana"],
+        ["pramana", "Pramana"],
+        ["satmya", "Satmya"],
+        ["sattva", "Sattva"],
+        ["ahara_shakti", "Ahara Shakti"],
+        ["vyayama_shakti", "Vyayama Shakti"],
+        ["vaya", "Vaya"]
+      ].map(([field, label]) => (
+
+        <div key={field}>
+
+          <label className="block font-medium text-slate-700 mb-1">
+            {label}
+          </label>
+
+          <textarea
+            value={summary.ayush_history?.[field] || ""}
+            onChange={(e) =>
+              updateAyushField(field, e.target.value)
+            }
+            placeholder={`Enter ${label} (if known)`}
+            rows="2"
+            className="w-full border border-slate-300 p-3 rounded-xl bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+          />
+
+        </div>
+
+      ))}
+
+    </div>
+
+    <h4 className="font-bold text-lg mt-6 mb-3 text-slate-800">
+      Ahara and Vihara Assessment
+    </h4>
+
+    <div className="space-y-3">
+
+      <textarea
+        value={summary.ayush_history?.ahara || ""}
+        onChange={(e) =>
+          updateAyushField("ahara", e.target.value)
+        }
+        placeholder="Ahara - Dietary habits and food preferences"
+        rows="3"
+        className="w-full border border-slate-300 p-3 rounded-xl bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+      />
+
+      <textarea
+        value={summary.ayush_history?.vihara || ""}
+        onChange={(e) =>
+          updateAyushField("vihara", e.target.value)
+        }
+        placeholder="Vihara - Daily lifestyle, activities and routine"
+        rows="3"
+        className="w-full border border-slate-300 p-3 rounded-xl bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+      />
+
+    </div>
+
+    <h4 className="font-bold text-lg mt-6 mb-3 text-slate-800">
+      Additional Ayurvedic Information
+    </h4>
+
+    <div className="space-y-3">
+
+      {[
+        ["agni", "Agni"],
+        ["koshtha", "Koshtha"],
+        ["nidana", "Nidana"],
+        ["samprapti", "Samprapti"]
+      ].map(([field, label]) => (
+
+        <div key={field}>
+
+          <label className="block font-medium text-slate-700 mb-1">
+            {label}
+          </label>
+
+          <textarea
+            value={summary.ayush_history?.[field] || ""}
+            onChange={(e) =>
+              updateAyushField(field, e.target.value)
+            }
+            placeholder={`${label} (if assessed or known)`}
+            rows="2"
+            className="w-full border border-slate-300 p-3 rounded-xl bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+          />
+
+        </div>
+
+      ))}
+
+    </div>
+
+  </div>
+
+)}
 
 
           {/* CONFIRMATION AND CONSENT */}

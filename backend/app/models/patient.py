@@ -21,21 +21,47 @@ class MedicalHistory(BaseModel):
     review_of_systems: Optional[str] = None
 
 
+class AyushHistory(BaseModel):
+    prakriti: Optional[str] = None
+    vikriti: Optional[str] = None
+    sara: Optional[str] = None
+    samhanana: Optional[str] = None
+    pramana: Optional[str] = None
+    satmya: Optional[str] = None
+    sattva: Optional[str] = None
+    ahara_shakti: Optional[str] = None
+    vyayama_shakti: Optional[str] = None
+    vaya: Optional[str] = None
+
+    ahara: Optional[str] = None
+    vihara: Optional[str] = None
+
+    agni: Optional[str] = None
+    koshtha: Optional[str] = None
+    nidana: Optional[str] = None
+    samprapti: Optional[str] = None
+
+
 class PatientCase(BaseModel):
     patient: PatientDetails
     medical_history: MedicalHistory
+    ayush_history: Optional[AyushHistory] = None
+    history_mode: str = "general"
     consent_given: bool = False
 
 
 class ConversationSummaryRequest(BaseModel):
     messages: list[dict]
     preferred_language: str = "English"
+    history_mode: str = "general"
 
 
 class PatientSummary(BaseModel):
     patient: PatientDetails
     medical_history: MedicalHistory
+    ayush_history: Optional[AyushHistory] = None
 
+    history_mode: str = "general"
     source: str = "AI conversation"
     verification_status: str = "pending"
     patient_confirmed: bool = False

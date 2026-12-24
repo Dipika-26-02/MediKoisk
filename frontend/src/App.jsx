@@ -1,4 +1,5 @@
 import "./index.css";
+import "./App.css";
 import VoiceAgent from "./components/VoiceAgent";
 import {
   createPatientCase,
@@ -11,6 +12,7 @@ function App() {
 
   // Patient information
   const [language, setLanguage] = useState("English");
+  const [historyMode, setHistoryMode] = useState("general");
   const [patientName, setPatientName] = useState("");
   const [age, setAge] = useState("");
   const [gender, setGender] = useState("Female");
@@ -142,7 +144,7 @@ async function loadPatientCases() {
       {/* NAVBAR */}
       <nav className="flex justify-between items-center px-8 py-5 border-b border-slate-800">
         <h1 className="text-2xl font-bold text-cyan-400">
-          MediKoisk
+          MediKiosk
         </h1>
 
         <span className="text-slate-400 text-sm">
@@ -155,7 +157,7 @@ async function loadPatientCases() {
         <main className="max-w-5xl mx-auto text-center pt-24 px-6">
           <h1 className="text-5xl font-bold mb-5">
             Welcome to{" "}
-            <span className="text-cyan-400">MediKoisk</span>
+            <span className="text-cyan-400">MediKiosk</span>
           </h1>
 
           <p className="text-slate-400 text-lg mb-12">
@@ -380,64 +382,120 @@ async function loadPatientCases() {
   </main>
 )}
 
-      {/* PATIENT KIOSK */}
-{page === "patient" && (
-  <main className="max-w-3xl mx-auto p-8 text-center">
+            {/* PATIENT KIOSK */}
+      {page === "patient" && (
+        <main className="max-w-3xl mx-auto p-8 text-center">
 
-    <button
-      onClick={() => setPage("welcome")}
-      className="text-cyan-400 mb-10"
-    >
-      ← Back
-    </button>
+          <button
+            onClick={() => setPage("welcome")}
+            className="text-cyan-400 mb-10"
+          >
+            ← Back
+          </button>
 
-    <h1 className="text-4xl font-bold mb-4">
-      Patient Kiosk
-    </h1>
+          <h1 className="text-4xl font-bold mb-4">
+            Patient Kiosk
+          </h1>
 
-    <p className="text-slate-400 mb-10">
-      Select your preferred language to begin.
-    </p>
+          <p className="text-slate-400 mb-8">
+            Select your preferred medical history mode.
+          </p>
 
-    <div className="grid grid-cols-2 gap-4 mb-10">
-      {[
-        "English",
-        "Hindi",
-        "Gujarati",
-        "Marathi",
-        "Bengali",
-        "Tamil",
-        "Telugu",
-        "Kannada",
-        "Malayalam",
-        "Punjabi",
-        "Odia"
-      ].map((lang) => (
-        <button
-          key={lang}
-          onClick={() => {
-            setLanguage(lang);
-            setMessage("");
-            setPage("voice");
-          }}
-          className="bg-slate-900 border border-slate-700 p-5 rounded-xl hover:border-cyan-400 transition"
-        >
-          {lang}
-        </button>
-      ))}
-    </div>
+          {/* HISTORY MODE */}
+          <div className="grid md:grid-cols-2 gap-5 mb-10">
 
-    <p className="text-sm text-slate-500">
-      Consent will be requested before collecting patient information.
-    </p>
+            <button
+              onClick={() => setHistoryMode("general")}
+              className={`p-6 rounded-xl border transition ${
+                historyMode === "general"
+                  ? "border-cyan-400 bg-cyan-950"
+                  : "border-slate-700 bg-slate-900"
+              }`}
+            >
+              <div className="text-4xl mb-3">🏥</div>
+              <h2 className="text-xl font-bold mb-2">
+                General Medical History
+              </h2>
+              <p className="text-sm text-slate-400">
+                General health information and medical history.
+              </p>
+            </button>
 
-  </main>
-)}
+            <button
+              onClick={() => setHistoryMode("ayush")}
+              className={`p-6 rounded-xl border transition ${
+                historyMode === "ayush"
+                  ? "border-emerald-400 bg-emerald-950"
+                  : "border-slate-700 bg-slate-900"
+              }`}
+            >
+              <div className="text-4xl mb-3">🌿</div>
+              <h2 className="text-xl font-bold mb-2">
+                AYUSH History Mode
+              </h2>
+              <p className="text-sm text-slate-400">
+                Dashavidha Pariksha, Ahara and Vihara history.
+              </p>
+            </button>
+
+          </div>
+
+          <h2 className="text-xl font-semibold mb-5">
+            Select Preferred Language
+          </h2>
+
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-10">
+            {[
+              "English",
+              "Hindi",
+              "Gujarati",
+              "Marathi",
+              "Bengali",
+              "Tamil",
+              "Telugu",
+              "Kannada",
+              "Malayalam",
+              "Punjabi",
+              "Odia"
+            ].map((lang) => (
+              <button
+                key={lang}
+                onClick={() => setLanguage(lang)}
+                className={`p-4 rounded-xl border transition ${
+                  language === lang
+                    ? "border-cyan-400 bg-cyan-950"
+                    : "bg-slate-900 border-slate-700 hover:border-cyan-400"
+                }`}
+              >
+                {lang}
+              </button>
+            ))}
+          </div>
+
+          <button
+            onClick={() => {
+              setMessage("");
+              setPage("voice");
+            }}
+            className={`${buttonStyle} bg-emerald-400 text-slate-950 w-full`}
+          >
+            Start {historyMode === "ayush" ? "AYUSH" : "General"} Session →
+          </button>
+
+          <p className="text-sm text-slate-500 mt-5">
+            Patient information will require review and consent.
+          </p>
+
+        </main>
+      )}
 
       {/* VOICE ASSISTANT */}
       {page === "voice" && (
   <div className="min-h-screen bg-slate-100 p-6">
-    <VoiceAgent selectedLanguage={language} />
+    <VoiceAgent
+      selectedLanguage={language}
+      historyMode={historyMode}
+    />
   </div>
 )}
 
