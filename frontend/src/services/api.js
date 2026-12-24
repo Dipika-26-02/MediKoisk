@@ -1,4 +1,4 @@
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = import.meta.env.VITE_API_BASE_URL;
 
 export async function createPatientCase(caseData) {
   try {
@@ -22,6 +22,7 @@ export async function createPatientCase(caseData) {
     throw error;
   }
 }
+
 export async function getPatientCases() {
   try {
     const response = await fetch(`${API_URL}/patient-cases`);
@@ -38,9 +39,14 @@ export async function getPatientCases() {
     throw error;
   }
 }
-export async function generatePatientSummary(messages, preferredLanguage) {
+
+export async function generatePatientSummary(
+  messages,
+  preferredLanguage,
+  historyMode = "general"
+) {
   const response = await fetch(
-    "http://127.0.0.1:8000/patient-cases/summary/preview",
+    `${API_URL}/patient-cases/summary/preview`,
     {
       method: "POST",
       headers: {
@@ -49,6 +55,7 @@ export async function generatePatientSummary(messages, preferredLanguage) {
       body: JSON.stringify({
         messages,
         preferred_language: preferredLanguage,
+        history_mode: historyMode,
       }),
     }
   );
@@ -66,10 +73,9 @@ export async function generatePatientSummary(messages, preferredLanguage) {
   return result.summary;
 }
 
-
 export async function savePatientSummary(summary) {
   const response = await fetch(
-    "http://127.0.0.1:8000/patient-cases/summary",
+    `${API_URL}/patient-cases/summary`,
     {
       method: "POST",
       headers: {

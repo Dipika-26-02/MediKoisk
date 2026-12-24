@@ -1,4 +1,5 @@
-const API_URL = "http://127.0.0.1:8000";
+
+const API_URL = import.meta.env.VITE_API_BASE_URL;
 
 // Patient voice → Text
 export async function transcribeAudio(audioBlob, languageCode = "unknown") {
@@ -42,6 +43,7 @@ export async function generateSpeech(text, languageCode = "en-IN") {
 
   return result.audio[0];
 }
+
 // AI Patient Conversation
 export async function sendChatMessage(messages) {
   const response = await fetch(`${API_URL}/voice/chat`, {
@@ -61,13 +63,14 @@ export async function sendChatMessage(messages) {
   return result.reply;
 }
 
+// Generate Patient Summary
 export async function generatePatientSummary(
   messages,
   preferredLanguage,
   historyMode = "general"
 ) {
   const response = await fetch(
-    "http://127.0.0.1:8000/patient-cases/summary/preview",
+    `${API_URL}/patient-cases/summary/preview`,
     {
       method: "POST",
       headers: {
@@ -94,10 +97,10 @@ export async function generatePatientSummary(
   return result.summary;
 }
 
-
+// Save Patient Summary
 export async function savePatientSummary(summary) {
   const response = await fetch(
-    "http://127.0.0.1:8000/patient-cases/summary",
+    `${API_URL}/patient-cases/summary`,
     {
       method: "POST",
       headers: {
@@ -119,6 +122,8 @@ export async function savePatientSummary(summary) {
 
   return result;
 }
+
+// Scan Medical Document
 export async function scanMedicalDocument(file, languageCode = "hi-IN") {
   const formData = new FormData();
 
@@ -126,7 +131,7 @@ export async function scanMedicalDocument(file, languageCode = "hi-IN") {
   formData.append("language", languageCode);
 
   const response = await fetch(
-    "http://127.0.0.1:8000/documents/scan",
+    `${API_URL}/documents/scan`,
     {
       method: "POST",
       body: formData,
