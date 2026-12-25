@@ -2,7 +2,7 @@
 AI-powered multilingual patient case-taking and medical document digitization platform.
 
 ### Live Demo Notice
-https://medikoisk-1.onrender.com
+https://medikioosk.netlify.app
 open this link to directly run the software.
 
 **Note:** The backend is hosted on Render's free tier. If the application has been inactive for some time, the backend may temporarily go to sleep.
